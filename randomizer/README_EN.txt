@@ -49,11 +49,11 @@ Files placed in the game folder
 Fast podiums and the relic ticks on the minimap change two game scripts. The program reads them from your own
 archives, changes a few bytes and stores them in small archives of its own, which the game loads at startup, in
 the game's archives folder (found through the port's launcher.ini):
-- archives\update4.pak: relic ticks on the minimap (with shuffled rewards);
+- archives\update3.pak: relic ticks on the minimap (with shuffled rewards);
 - archives\update_hub3.pak: podiums skippable from the start.
 The game files are never modified: deleting these two archives restores the original game. The program removes
-an archive itself when its option is turned off. It never touches archives\update3.pak, which belongs to the
-sticker tool (autocollants folder of this repository).
+its own files itself when their option is turned off. update3.pak is shared with the sticker tool (autocollants
+folder of this repository): deleting it also removes your stickers.
 
 With Python 3.10 or newer installed, you can also run the source code: « Lancer le randomizer.bat »,
 or without a window: python -m ctrnf_rando --help
@@ -62,6 +62,10 @@ This repository contains no game files: you must own the game.
 
 What's new
 ----------
+0.5.4
+- Fixed: with the OCTR port v0.9.9, our update4.pak kept the port from loading its own content (possible crashes
+  online). Everything is now in update3.pak; the old archives are moved there automatically.
+
 0.5.1
 - Fixed: with the OCTR port v0.8.3 or newer, the game stayed on a black screen at launch (port log: "native
   Online mode callback could not be installed"). The port now places its own hook at the start of the level

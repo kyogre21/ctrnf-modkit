@@ -49,14 +49,15 @@ Usar varios mods juntos
 Los mods están hechos para funcionar juntos. Ninguno modifica los archivos del juego: cada uno coloca sus propios
 archivos pequeños en la carpeta archives del juego, y nunca se pisan:
 - pegatinas: archives\update3.pak;
-- randomizer: archives\update4.pak (minimapa de las reliquias) y archives\update_hub3.pak (podios rápidos),
+- randomizer: archives\update3.pak (minimapa de las reliquias) y archives\update_hub3.pak (podios rápidos),
   además de patches\Randomizer.xml en la carpeta del port;
-- comodidad: patches\Confort.xml, archives\update_hub3.pak (podios rápidos) y archives\update5.pak
+- comodidad: patches\Confort.xml, archives\update_hub3.pak (podios rápidos) y archives\update3.pak
   (Reintentar / Continuar). Cuando Confort.xml está presente, sus ajustes sustituyen a los de comodidad de la semilla
   (ninguna opción se aplica dos veces).
-El juego lee update3.pak, update4.pak y luego update5.pak en orden y se detiene en el primero que falta: cuando un
-hueco está vacío antes de uno de estos archivos (sin pegatinas, por ejemplo), el kit coloca allí un «relleno» (un
-archivo del juego copiado sin cambios, sin efecto), que se quita cuando ya no hace falta.
+Los mods del kit comparten update3.pak: cada uno solo añade y quita sus propios archivos. Los huecos siguientes
+(update4.pak…) quedan para el port OCTR, que pone allí su propio contenido desde la v0.9.9. Hasta el kit 0.3.3, el kit
+usaba update4.pak y update5.pak y el port ya no cargaba su contenido (posibles fallos en línea): abre el kit 0.3.4 una
+vez, con el juego cerrado, y lo pasa todo a update3.pak.
 
 Este repositorio no contiene ningún archivo del juego: debes tener el juego.
 

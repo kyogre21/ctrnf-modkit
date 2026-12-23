@@ -460,13 +460,13 @@ class WindowBase(Base):
     def fake_running(self, *names):
         return {n.lower() for n in names} & self.running
 
-    def kit(self, folder="", **data):
+    def kit(self, folder="", tidy=True, **data):
         conf = config.Config(self.base / "kit.json")
         conf.data["port"] = str(folder)
         conf.data.update(data)
         conf.save()
         self.conf = conf
-        self.win = self.window.KitWindow(self.root, conf)
+        self.win = self.window.KitWindow(self.root, conf, tidy=tidy)
         return self.win
 
     def open(self, mod_id):
@@ -559,7 +559,7 @@ class WindowRecette(WindowBase):
     def test_autocollants_avec_le_vrai_port(self):
         real_conf = REAL_HOME / ".ctrnf_modkit.json"
         conf_before = real_conf.stat().st_mtime if real_conf.exists() else None
-        win = self.kit(REAL_PORT)
+        win = self.kit(REAL_PORT, tidy=False)
         before = {p.name: p.stat().st_mtime for p in port.resolve(REAL_PORT).archives.iterdir()}
         stickers = self.open("stickers")
         self.assertTrue(stickers.game_label.cget("text").startswith("✓"))

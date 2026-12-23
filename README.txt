@@ -50,14 +50,15 @@ Utiliser plusieurs mods ensemble
 Les mods sont faits pour aller ensemble. Aucun ne modifie les fichiers du jeu : chacun pose ses propres petites
 archives dans le dossier archives du jeu, et elles ne se chevauchent pas :
 - autocollants : archives\update3.pak ;
-- randomizer : archives\update4.pak (mini-carte des reliques) et archives\update_hub3.pak (podiums rapides),
+- randomizer : archives\update3.pak (mini-carte des reliques) et archives\update_hub3.pak (podiums rapides),
   plus patches\Randomizer.xml dans le dossier du port ;
-- confort : patches\Confort.xml, archives\update_hub3.pak (podiums rapides) et archives\update5.pak
+- confort : patches\Confort.xml, archives\update_hub3.pak (podiums rapides) et archives\update3.pak
   (Recommencer / Continuer). Quand Confort.xml est là, ses réglages remplacent ceux de confort de la graine
   (aucune option posée deux fois).
-Le jeu lit update3.pak, update4.pak puis update5.pak dans l'ordre et s'arrête au premier absent : quand une place
-manque avant l'une de ces archives (pas d'autocollants, par exemple), le kit y pose un « bouche-trou » (un fichier
-du jeu recopié à l'identique, sans effet), retiré quand il ne sert plus.
+Les mods du kit partagent update3.pak : chacun n'y ajoute et n'y retire que ses fichiers. Les places suivantes
+(update4.pak…) sont laissées au port OCTR, qui y met ses propres contenus depuis la v0.9.9. Jusqu'au kit 0.3.3,
+update4.pak et update5.pak étaient pris par le kit et le port ne chargeait plus ses contenus (plantages possibles en
+ligne) : ouvrez le kit 0.3.4 une fois, jeu fermé, et il range tout dans update3.pak.
 
 Ce dépôt ne contient aucun fichier du jeu : il faut posséder le jeu.
 

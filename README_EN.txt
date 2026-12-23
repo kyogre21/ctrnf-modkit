@@ -47,14 +47,15 @@ Using several mods together
 The mods are made to work together. None of them modifies the game files: each one places its own small archives
 in the game's archives folder, and they never overlap:
 - stickers: archives\update3.pak;
-- randomizer: archives\update4.pak (relic minimap) and archives\update_hub3.pak (fast podiums),
+- randomizer: archives\update3.pak (relic minimap) and archives\update_hub3.pak (fast podiums),
   plus patches\Randomizer.xml in the port folder;
-- comfort: patches\Confort.xml, archives\update_hub3.pak (fast podiums) and archives\update5.pak
+- comfort: patches\Confort.xml, archives\update_hub3.pak (fast podiums) and archives\update3.pak
   (Restart / Continue). When Confort.xml is there, its settings replace the seed's comfort settings (no option is
   applied twice).
-The game reads update3.pak, update4.pak then update5.pak in order and stops at the first missing one: when a slot
-is empty before one of these archives (no stickers, for example), the kit places a "placeholder" there (a game file
-copied unchanged, no effect), removed once it is no longer needed.
+The kit's mods share update3.pak: each one only adds and removes its own files there. The next slots (update4.pak…)
+are left to the OCTR port, which puts its own content there since v0.9.9. Up to kit 0.3.3, the kit used update4.pak
+and update5.pak and the port no longer loaded its content (possible crashes online): open kit 0.3.4 once with the game
+closed, and it moves everything into update3.pak.
 
 This repository contains no game files: you must own the game.
 

@@ -51,11 +51,11 @@ Fichiers posés dans le dossier du jeu
 Les podiums rapides et la coche des reliques sur la mini-carte modifient deux scripts du jeu. Le logiciel les
 lit dans vos archives, les modifie de quelques octets et les pose dans de petites archives à lui, que le jeu
 charge au démarrage, dans le dossier archives du jeu (trouvé grâce à launcher.ini du port) :
-- archives\update4.pak : coche des reliques sur la mini-carte (avec les récompenses mélangées) ;
+- archives\update3.pak : coche des reliques sur la mini-carte (avec les récompenses mélangées) ;
 - archives\update_hub3.pak : podiums passables dès le début.
 Les fichiers du jeu ne sont jamais modifiés : supprimer ces deux archives remet le jeu d'origine. Le logiciel
-retire lui-même une archive quand l'option correspondante est coupée. Il ne touche jamais à
-archives\update3.pak, qui appartient à l'outil des autocollants (dossier autocollants de ce dépôt).
+retire lui-même ses fichiers quand l'option correspondante est coupée. update3.pak est partagé avec l'outil des
+autocollants (dossier autocollants de ce dépôt) : la supprimer retire aussi vos autocollants.
 
 Avec Python 3.10 ou plus récent installé, on peut aussi lancer le code source : « Lancer le randomizer.bat »,
 ou sans fenêtre : python -m ctrnf_rando --help
@@ -64,6 +64,10 @@ Ce dépôt ne contient aucun fichier du jeu : il faut posséder le jeu.
 
 Nouveautés
 ----------
+0.5.4
+- Corrigé : avec le port OCTR v0.9.9, notre update4.pak empêchait le port de charger ses propres contenus (plantages
+  possibles en ligne). Tout est maintenant dans update3.pak ; les anciennes archives y sont rangées toutes seules.
+
 0.5.1
 - Corrigé : avec le port OCTR v0.8.3 ou plus récent, le jeu restait sur un écran noir au lancement (journal du
   port : « native Online mode callback could not be installed »). Le port pose maintenant son propre crochet au
