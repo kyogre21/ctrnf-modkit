@@ -84,11 +84,11 @@ EN = {
     "À la fin d'une course relique, gagnée ou perdue, le menu propose Recommencer (en haut) et Continuer (en dessous) "
     "pour retenter un meilleur palier sans repasser par le hub. Sélectionné : Continuer si une relique vient d'être "
     "gagnée, sinon Recommencer. Continuer sans nouvelle relique ramène au hub sans podium (posé dans le dossier du jeu : "
-    "archives/update5.pak).":
+    "archives/update3.pak).":
         "At the end of a relic race, won or lost, the menu offers Restart (top) and Continue (below) to try for a "
         "better tier without going back to the hub. Selected: Continue if a relic was just won, otherwise Restart. "
         "Continue without a new relic goes back to the hub without a podium (placed in the game folder: "
-        "archives/update5.pak).",
+        "archives/update3.pak).",
     "Tire la graine, pose le patch dans le dossier patches du port et enregistre la graine et son journal dans le "
     "dossier graines_randomizer du port. Commencez ensuite une nouvelle aventure.":
         "Draws the seed, places the patch in the port's patches folder and saves the seed and its log in the port's "
@@ -213,6 +213,7 @@ EN = {
     "{file} {what} dans {folder}": "{file} {what} in {folder}",
     "posée": "installed",
     "retirée": "removed",
+    "rangée dans update3.pak": "moved into update3.pak",
     "bouche-trou posé": "placeholder installed",
     "bouche-trou retiré": "placeholder removed",
     "Dossier du jeu introuvable (launcher.ini du port, game_dir) : podiums rapides et « Recommencer / Continuer » non "

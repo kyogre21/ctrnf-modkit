@@ -19,7 +19,7 @@ POLL_MS = 5000
 
 
 class KitWindow(ttk.Frame):
-    def __init__(self, root, conf=None):
+    def __init__(self, root, conf=None, tidy=True):
         super().__init__(root, padding=0)
         self.root = root
         self.config = conf or config.Config()
@@ -59,7 +59,10 @@ class KitWindow(ttk.Frame):
         for m in REGISTRY:
             self.show_tab(m)
         self.ctx.on_port_change(self.refresh)
+        moved = self.tidy_archives() if tidy else ""  # la recette de l'exe ne touche pas au jeu
         self.refresh()
+        if moved:
+            self.say(moved)
         if self.config.warning:
             self.say(tr(self.config.warning))
         root.protocol("WM_DELETE_WINDOW", self.close)
@@ -268,7 +271,11 @@ class KitWindow(ttk.Frame):
             self.report_button.grid()
         else:
             self.report_button.grid_remove()
-        self.last_label.configure(text=summary, foreground=theme.BAD if rep and rep["crashed"] else theme.MUTED)
+        left_out = bool(rep and rep["left_out"])
+        if left_out:
+            summary += "\n✗ " + tr("Le port n'a pas chargé ses propres contenus ({why}) : le jeu peut planter en ligne.",
+                                    why=rep["left_out"])
+        self.last_label.configure(text=summary, foreground=theme.BAD if rep and (rep["crashed"] or left_out) else theme.MUTED)
         self.files.delete(*self.files.get_children())
         for m in REGISTRY:
             try:
@@ -362,10 +369,10 @@ class KitWindow(ttk.Frame):
                 report += m.uninstall(self.ctx)
             except Exception as error:
                 report.append(f"{tr(m.name)} : {error}")
-        if self.ctx.port.archives:  # un autocollant retiré peut laisser un trou dans la chaîne update3/4/5
+        if self.ctx.port.archives:  # anciennes archives et bouche-trous du kit (jusqu'à la 0.3.3)
             from ctrnf_rando import archives
             try:
-                report += [f"{name} {tr(what)}" for name, what in archives.fix_chain(self.ctx.port.archives)]
+                report += [f"{name} {tr(what)}" for name, what in archives.migrate(self.ctx.port.archives)]
             except (OSError, ValueError) as error:
                 report.append(str(error))
         foreign = [f"{f.path.name} ({tr(f.module)})" for m in modules for f in self.safe_files(m)
@@ -395,6 +402,18 @@ class KitWindow(ttk.Frame):
         report = self.uninstall(list(REGISTRY))
         messagebox.showinfo(NAME, "\n".join(report) or tr("Rien à retirer."))
 
+    def tidy_archives(self):
+        """Range les archives des anciennes versions du kit (update4.pak, update5.pak) dans update3.pak, jeu fermé : le
+        port OCTR a besoin de ces places pour ses contenus. Rend le message à montrer, ou ""."""
+        if not self.ctx.port.archives or port.game_running():
+            return ""
+        from ctrnf_rando import archives
+        try:
+            done = archives.migrate(self.ctx.port.archives)
+        except (OSError, ValueError) as error:
+            return str(error)
+        return " ; ".join(f"{name} {tr(what)}" for name, what in done)
+
     def launch(self):
         info = self.ctx.port = self.ctx.resolve()
         mode = next((k for k, v in launch.MODES.items() if tr(v) == self.mode.get()), "launcher")
@@ -403,6 +422,7 @@ class KitWindow(ttk.Frame):
         if port.game_running():
             messagebox.showinfo(NAME, tr("Le jeu est déjà ouvert."))
             return
+        self.tidy_archives()
         try:
             p = launch.plan(info, mode, self.config.data["launch"].get("direct_arg") or "--play")
         except ValueError as error:
@@ -523,7 +543,7 @@ def selftest_ui(out):
         shutil.copyfile(config.path(), tmp)
     root = tk.Tk()
     try:
-        win = KitWindow(root, config.Config(tmp))
+        win = KitWindow(root, config.Config(tmp), tidy=False)
         root.report_callback_exception = lambda kind, value, tb: errors.append(
             "".join(traceback.format_exception(kind, value, tb)))
         lines.append(f"port : {win.ctx.port.ok} {win.ctx.port.messages}")

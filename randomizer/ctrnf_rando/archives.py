@@ -1,16 +1,20 @@
 """Petites archives à nous, que le jeu cherche au démarrage dans le dossier `archives` du jeu, à côté des siennes :
 elles remplacent quelques scripts du jeu sans toucher à ses fichiers (supprimer l'archive remet le jeu d'origine).
 
-- `update4.pak` (avec les récompenses mélangées) : la mini-carte du hub ne coche un portail de course que quand ses
+- `update3.pak` (avec les récompenses mélangées) : la mini-carte du hub ne coche un portail de course que quand ses
   3 paliers de relique sont gagnés (chaque palier est un lieu à part ; le jeu cochait dès le premier).
 - `update_hub3.pak` (confort « podiums ») : l'écran « appuyez pour passer » du podium s'ouvre dès le début, l'animation
   du podium garde sa vitesse (après elle, le podium garde sa dernière pose).
-- `update5.pak` (confort « Recommencer / Continuer ») : menu de fin des courses relique (voir relic_menu.py).
+- `update3.pak` aussi (confort « Recommencer / Continuer ») : menu de fin des courses relique (voir relic_menu.py).
 
 Chaque script est lu dans l'archive du jeu du joueur, vérifié (empreinte SHA-256) et modifié ; aucun fichier du jeu
-n'est copié dans ce dépôt. `update3.pak` appartient à l'outil des autocollants (ctrnf-stickers) : quand il manque et
-qu'une archive plus loin dans la chaîne en a besoin, un bouche-trou sans effet prend sa place (voir fix_chain) ; les
-autocollants le remplacent.
+n'est copié dans ce dépôt.
+
+`update3.pak` est partagé avec l'outil des autocollants (ctrnf-stickers) : chacun n'y ajoute et n'y retire que ses
+fichiers. C'est la SEULE place de la chaîne updateN que le kit prend : le port OCTR (v0.9.9) livre ses propres contenus
+dans `update4.pak` et les abandonne tous si ce fichier existe déjà dans le dossier du jeu (plantages en ligne du
+23/12/2026), alors qu'il décale ses archives derrière un `update3.pak` présent. Jusqu'au kit 0.3.3, la mini-carte était
+dans `update4.pak` et les reliques dans `update5.pak` : migrate() les reprend.
 """
 import hashlib
 import lzma
@@ -53,7 +57,9 @@ class Bundle:
 
 # Mini-carte : dans le test des reliques (platine, puis or, puis saphir), « gagné » passe au palier suivant et « pas
 # gagné » à « pas terminé » (listes de sorties des nœuds platine et or).
-MINIMAP = Script("update4.pak", "juicedomain_hub.pak", "vsc/UI/Octane_Minimap_HUB/Octane_Minimap_HUB_Race_Pad_Icon.igz",
+KIT = "update3.pak"
+LEGACY = ("update4.pak", "update5.pak")  # places du kit jusqu'à la 0.3.3
+MINIMAP = Script(KIT, "juicedomain_hub.pak", "vsc/UI/Octane_Minimap_HUB/Octane_Minimap_HUB_Race_Pad_Icon.igz",
                  "64b901d3867b33c42e5b76b33958e341f1af3985d77367b3baeb11a9f72f63ac",
                  [(0x3130, 0x68, 0xf0), (0x3131, 0x0d, 0x10), (0x3138, 0xf0, 0x20), (0x3139, 0x10, 0x08),
                   (0x31d0, 0x68, 0xc8), (0x31d1, 0x0d, 0x0c), (0x31d8, 0xc8, 0x20), (0x31d9, 0x0c, 0x08)])
@@ -66,11 +72,15 @@ PODIUM = Script("update_hub3.pak", "update_hub2.pak", "vsc/Octane/H100_Hub/Hub_S
 SCRIPTS = (MINIMAP, PODIUM)
 # Reliques (confort) : « Recommencer / Continuer » à la fin de chaque course relique. Les fichiers de course ne se
 # remplacent que par la chaîne updateN (pas par update_hubN).
-RELIC = Bundle("update5.pak", relic_menu)
+RELIC = Bundle(KIT, relic_menu)
+KIT_NAMES = frozenset(MINIMAP.names) | frozenset(RELIC.names)
 
-# Le jeu lit update3.pak, update4.pak, update5.pak… dans l'ordre et s'arrête au premier absent : une place vide
-# avant l'une des nôtres reçoit une archive « bouche-trou » (un fichier du jeu recopié à l'identique, sans effet).
-CHAIN = ("update3.pak", "update4.pak", "update5.pak")  # autocollants, mini-carte, reliques
+# Autocollants et leurs icônes (mêmes noms que ctrnf_stickers.names, que l'exe seul du randomizer n'embarque pas).
+STICKERS = ("textures/ColorMap,textures@!actors!Octane!Vehicles!Stickers!",
+            "textures/GuiStandard_diffuse,textures@!ui!Octane!Customization!Icons!octane_ui_custo_ico_kart_sticker_")
+# Bouche-trou (un fichier du jeu recopié à l'identique, sans effet) : posé jusqu'au kit 0.3.3 dans une place vide avant
+# l'une des nôtres. Le kit n'en a plus besoin et les retire.
+CHAIN = (KIT,) + LEGACY
 FILLER = ("update2.pak", "models/LevelAssets/Basic/box.hkx")
 
 
@@ -199,8 +209,17 @@ def _names(path):
         return None
 
 
+def shared(path):
+    """L'archive en `path` ne contient-elle que des fichiers du kit (mini-carte, reliques, autocollants) ?"""
+    names = _names(path)
+    return bool(names) and all(n in KIT_NAMES or n == FILLER[1] or n.startswith(STICKERS) for n in names)
+
+
 def ours(path, script):
-    """L'archive en `path` est-elle la nôtre (rien d'autre que les fichiers de `script`) ?"""
+    """L'archive en `path` est-elle la nôtre et contient-elle les fichiers de `script` ? (update3.pak est partagé :
+    d'autres fichiers du kit peuvent y être ; ailleurs, rien d'autre que ceux de `script`.)"""
+    if script.archive == KIT:
+        return shared(path) and set(script.names) <= set(_names(path))
     return _names(path) == sorted(script.names)
 
 
@@ -208,47 +227,66 @@ def is_filler(path):
     return _names(path) == [FILLER[1]]
 
 
-def fix_chain(folder):
-    """Bouche-trous posés dans les places vides avant la dernière de nos archives de la chaîne, et retirés au-delà.
-    Rend [(archive, ce qui a été fait)]."""
-    paths = [Path(folder) / name for name in CHAIN]
-    top = max((i for i, p in enumerate(paths) if p.exists() and not is_filler(p)), default=-1)
+def _write(target, files):
+    tmp = target.with_suffix(".tmp")  # jamais d'archive à moitié écrite, même si le jeu tourne
+    tmp.write_bytes(pak_bytes(files))
+    tmp.replace(target)
+
+
+def _contents(path):
+    """{nom: contenu} de notre archive partagée, sans bouche-trou (vide si elle n'existe pas)."""
+    return {n: extract(path, n) for n in _names(path) or [] if n != FILLER[1]} if path.exists() else {}
+
+
+def migrate(folder):
+    """Range dans update3.pak les anciennes archives du kit (update4.pak, update5.pak) et retire les bouche-trous
+    devenus inutiles. Une archive qui n'est pas entièrement à nous n'est jamais touchée. Rend [(archive, action)]."""
+    folder = Path(folder)
+    target = folder / KIT
+    old = [folder / name for name in LEGACY if (folder / name).exists()]
+    if target.exists() and not shared(target):
+        return []  # update3.pak d'un autre mod : on ne peut rien y ranger
     done = []
-    for i, path in enumerate(paths):
-        if i < top and not path.exists():
-            try:
-                data = extract(Path(folder) / FILLER[0], FILLER[1])
-            except (OSError, ValueError, struct.error):  # archive du jeu illisible : on n'invente rien
-                continue
-            tmp = path.with_suffix(".tmp")
-            tmp.write_bytes(pak_bytes({FILLER[1]: data}))
-            tmp.replace(path)
-            done.append((path.name, "bouche-trou posé"))
-        elif i > top and path.exists() and is_filler(path):
+    moved = [p for p in old if _names(p) and set(_names(p)) <= KIT_NAMES]
+    if moved:
+        files = {}
+        for path in moved:
+            files.update(_contents(path))
+        files.update(_contents(target))  # ce qui est déjà dans update3.pak est le plus récent
+        _write(target, files)
+    for path in old:
+        if path in moved or is_filler(path):
             path.unlink()
-            done.append((path.name, "bouche-trou retiré"))
+            done.append((path.name, "rangée dans update3.pak" if path in moved else "bouche-trou retiré"))
+    if target.exists() and is_filler(target) and not (folder / LEGACY[0]).exists():
+        target.unlink()
+        done.append((KIT, "bouche-trou retiré"))
     return done
 
 
 def install(folder, wanted, managed=SCRIPTS):
     """Écrit (ou retire) nos archives dans le dossier `archives` du jeu. wanted : scripts voulus ; managed : scripts
     dont on s'occupe (les autres ne sont pas touchés : podiums rapides réglés par Confort.xml, voir comfort.py).
-    Rend [(archive, « posée » | « retirée »)]. Une archive du même nom qui n'est pas la nôtre n'est jamais touchée."""
+    Rend [(archive, « posée » | « retirée »…)]. Une archive du même nom qui n'est pas la nôtre n'est jamais touchée."""
     folder = Path(folder)
-    done = []
+    done = migrate(folder)
     for script in managed:
         target = folder / script.archive
-        if target.exists() and not ours(target, script) and not (script.archive in CHAIN and is_filler(target)):
+        kit = script.archive == KIT
+        if target.exists() and not (shared(target) if kit else ours(target, script)):
             if script in wanted:
                 raise ValueError(tr("{file} existe déjà et n'est pas une archive du randomizer : rien n'est écrit", file=target))
             continue
         if script in wanted:
-            files = script.files(folder)
-            tmp = target.with_suffix(".tmp")  # jamais d'archive à moitié écrite, même si le jeu tourne
-            tmp.write_bytes(pak_bytes(files))
-            tmp.replace(target)
+            files = _contents(target) if kit else {}
+            files.update(script.files(folder))
+            _write(target, files)
             done.append((script.archive, "posée"))
-        elif target.exists() and not is_filler(target):
-            target.unlink()
+        elif target.exists() and ours(target, script):
+            files = {n: d for n, d in _contents(target).items() if n not in script.names} if kit else {}
+            if files:
+                _write(target, files)
+            else:
+                target.unlink()
             done.append((script.archive, "retirée"))
-    return done + fix_chain(folder)
+    return done

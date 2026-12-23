@@ -13,7 +13,8 @@ import sys
 from . import iga, texture
 from .i18n import tr
 from .icons import ICONS
-from .names import ARCHIVES, FILLER, ICON, ICON_TAG, OURS, STICKER, is_filler, is_ours  # noqa: F401
+from .names import (ARCHIVES, FILLER, ICON, ICON_TAG, KIT_NAMES, OURS, STICKER, is_filler, is_ours,  # noqa: F401
+                    remove_stickers)
 from .names import short as _short
 
 CONFIG = Path.home() / '.ctrnf_stickers.json'
@@ -109,24 +110,26 @@ class Game:
         for s in (short, self.icon(short)):
             if s:
                 files.pop(self.textures[s][1], None)
-        if files:
+        if files:  # d'autres autocollants, ou les fichiers du Mod Kit
             iga.write(files, self.folder / OURS)
         else:
             self.restore_all()
 
     def restore_all(self):
-        """Supprime update3.pak, seulement s'il est à nous (ValueError sinon). Si update4.pak existe (archive du Mod
-        Kit plus loin dans la chaîne), un bouche-trou prend sa place pour que le jeu continue de la lire."""
+        """Retire nos autocollants de update3.pak, seulement s'il est à nous (ValueError sinon) ; les fichiers du Mod
+        Kit y restent. S'il se vide et que update4.pak existe, un bouche-trou garde la place pour que le jeu la lise."""
         path = self.folder / OURS
         if not path.exists() or is_filler(path):
             return
         if not is_ours(path):
+            with iga.Archive(path) as a:
+                if a.names and all(n in KIT_NAMES for n in a.names):
+                    return  # rien que des fichiers du Mod Kit : aucun autocollant à retirer
             raise ValueError(tr("{file} n'est pas une archive de cet outil : elle n'est pas supprimée", file=path))
-        if (self.folder / 'update4.pak').exists():
+        remove_stickers(path)
+        if not path.exists() and (self.folder / 'update4.pak').exists():
             with iga.Archive(self.folder / FILLER[0]) as a:
                 iga.write({FILLER[1]: a.read(FILLER[1])}, path)
-        else:
-            path.unlink()
 
 
 def game_running():

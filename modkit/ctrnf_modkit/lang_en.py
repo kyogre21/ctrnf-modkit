@@ -119,6 +119,9 @@ EN = {
     "script LiveSplit": "LiveSplit script",
     "options de confort": "comfort options",
     "Recommencer / Continuer des reliques": "relic Restart / Continue",
+    "rangée dans update3.pak": "moved into update3.pak",
+    "Le port n'a pas chargé ses propres contenus ({why}) : le jeu peut planter en ligne.":
+        "The port did not load its own content ({why}): the game may crash online.",
     "bouche-trou posé": "placeholder installed",
     "bouche-trou retiré": "placeholder removed",
     "{n} fichier(s) posé(s)": "{n} file(s) installed",

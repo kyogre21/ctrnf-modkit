@@ -119,9 +119,10 @@ def last_run_report(folder, lines=40):
     start = text.rfind("--- SacredFire launch")
     text = text[start:] if start >= 0 else text
     when = re.search(r"--- SacredFire launch (\S+ \S+)", text)
+    left_out = re.search(r"the port's own packages are left out of this launch \((.*)\)", text)
     end = re.findall(r"--- the game ended with code (-?\d+)", text)
     code = int(end[-1]) & 0xFFFFFFFF if end else None
     tail = [line for line in text.splitlines() if line.strip()][-lines:]
     return {"log": logs[-1], "started": when.group(1) if when else "?", "code": code, "meaning": code_text(code),
             "crashed": code not in (None, 0, 130, 0xC000013A), "patches": re.findall(r"Patches: external (.+?) \((\d+) writes\)", text),
-            "tail": tail}
+            "left_out": left_out.group(1) if left_out else "", "tail": tail}

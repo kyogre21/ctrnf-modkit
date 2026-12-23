@@ -175,7 +175,9 @@ class ModulesTest(unittest.TestCase):
         self.ctx.config.data["modules"]["autosplitter"] = {"dest": str(self.base)}
         paths = [p for m in REGISTRY for p, _ in m.owned(self.ctx)]
         self.assertEqual(len(paths), 7)
-        self.assertEqual(len(paths), len(set(paths)))
+        shared = [p for p in paths if p.name == "update3.pak"]  # autocollants, mini-carte, reliques
+        self.assertEqual(len(shared), 3)
+        self.assertEqual(len(paths) - 2, len(set(paths)))
         self.assertEqual({m.id for m in REGISTRY}, set(config.MODULES))
 
     def test_randomizer_files(self):
@@ -185,21 +187,21 @@ class ModulesTest(unittest.TestCase):
         (self.folder / "patches" / "Randomizer.xml").write_text(
             '<!-- CTR Nitro-Fueled Randomizer 0.2.0, graine 77. -->\n<Metadata Name="Randomizer" Author="kyogre21">',
             encoding="utf-8")
-        (self.archives / "update4.pak").write_bytes(archives.pak_bytes({archives.MINIMAP.name: b"x"}))
+        (self.archives / "update3.pak").write_bytes(archives.pak_bytes({archives.MINIMAP.name: b"x"}))
         (self.archives / "update_hub3.pak").write_bytes(archives.pak_bytes({"autre/script.igz": b"x"}))
         states = {f.path.name: f.state for f in m.files(self.ctx)}
-        self.assertEqual(states, {"Randomizer.xml": PRESENT, "update4.pak": PRESENT, "update_hub3.pak": FOREIGN})
+        self.assertEqual(states, {"Randomizer.xml": PRESENT, "update3.pak": PRESENT, "update_hub3.pak": FOREIGN})
         self.assertEqual(m.status(self.ctx), "graine 77 installée")
         report = m.uninstall(self.ctx)
         self.assertFalse((self.folder / "patches" / "Randomizer.xml").exists())
-        self.assertFalse((self.archives / "update4.pak").exists())
+        self.assertFalse((self.archives / "update3.pak").exists())
         self.assertTrue((self.archives / "update_hub3.pak").exists())  # pas à nous : gardée
         self.assertEqual(len(report), 2)
 
     def test_randomizer_warnings(self):
         from ctrnf_rando import archives
         m = Randomizer()
-        (self.archives / "update4.pak").write_bytes(archives.pak_bytes({archives.MINIMAP.name: b"x"}))
+        (self.archives / "update3.pak").write_bytes(archives.pak_bytes({archives.MINIMAP.name: b"x"}))
         self.assertIn("sans graine", m.warnings(self.ctx)[0])
         (self.folder / "patches" / "Randomizer.xml").write_text('<Metadata Name="Randomizer" Author="kyogre21">',
                                                                 encoding="utf-8")
@@ -268,7 +270,7 @@ class WindowTest(unittest.TestCase):
             self.assertIn("par kyogre21", root.title())       # les mods n'ont pas pris le titre
             rando = win.tabs["randomizer"].winfo_children()[0]
             self.assertIs(rando.port, win.ctx.port_var)         # un seul dossier pour tous
-            self.assertEqual(len(win.files.get_children()), 6)  # randomizer 3, autocollants 1, Confort.xml, update5
+            self.assertEqual(len(win.files.get_children()), 6)  # randomizer 3, autocollants 1, Confort.xml, update3
             win.toggle(REGISTRY[1], False)
             self.assertNotIn("stickers", conf.data["enabled"])
             self.assertEqual(win.notebook.tab(win.tabs["stickers"], "state"), "hidden")

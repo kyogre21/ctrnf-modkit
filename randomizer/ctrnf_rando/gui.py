@@ -53,7 +53,7 @@ HELP = {
     "retry": "À la fin d'une course relique, gagnée ou perdue, le menu propose Recommencer (en haut) et Continuer (en "
              "dessous) pour retenter un meilleur palier sans repasser par le hub. Sélectionné : Continuer si une relique "
              "vient d'être gagnée, sinon Recommencer. Continuer sans nouvelle relique ramène au hub sans podium (posé "
-             "dans le dossier du jeu : archives/update5.pak).",
+             "dans le dossier du jeu : archives/update3.pak).",
     "locations": "Les portails changent de place entre eux : une bataille peut se trouver là où était Crash Cove, une "
                  "coupe sur la plage, etc. Le décor reste en place, mais ce qui s'y lance, ses objets et sa condition "
                  "suivent le portail. Les garages de boss ne bougent pas. Toujours finissable : les conditions "

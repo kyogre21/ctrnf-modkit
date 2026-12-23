@@ -36,8 +36,8 @@ ES = {
         'El código para compartir contiene la semilla y todos los ajustes (circuitos, recompensas, condiciones, comodidad…). Dáselo a tus rivales: al pegarlo aquí y pulsar «Usar», tienen exactamente la misma partida (misma huella). «Copiar» da el código de la semilla y los ajustes mostrados.',
     "Règle d'un coup les options du tirage. Les options de confort ne changent pas.":
         'Ajusta de una vez las opciones del sorteo. Las opciones de comodidad no cambian.',
-    "À la fin d'une course relique, gagnée ou perdue, le menu propose Recommencer (en haut) et Continuer (en dessous) pour retenter un meilleur palier sans repasser par le hub. Sélectionné : Continuer si une relique vient d'être gagnée, sinon Recommencer. Continuer sans nouvelle relique ramène au hub sans podium (posé dans le dossier du jeu : archives/update5.pak).":
-        'Al final de una carrera de reliquia, ganada o perdida, el menú ofrece Reintentar (arriba) y Continuar (debajo) para intentar un nivel mejor sin volver al hub. Seleccionado: Continuar si se acaba de ganar una reliquia; si no, Reintentar. Continuar sin una reliquia nueva vuelve al hub sin podio (colocado en la carpeta del juego: archives/update5.pak).',
+    "À la fin d'une course relique, gagnée ou perdue, le menu propose Recommencer (en haut) et Continuer (en dessous) pour retenter un meilleur palier sans repasser par le hub. Sélectionné : Continuer si une relique vient d'être gagnée, sinon Recommencer. Continuer sans nouvelle relique ramène au hub sans podium (posé dans le dossier du jeu : archives/update3.pak).":
+        'Al final de una carrera de reliquia, ganada o perdida, el menú ofrece Reintentar (arriba) y Continuar (debajo) para intentar un nivel mejor sin volver al hub. Seleccionado: Continuar si se acaba de ganar una reliquia; si no, Reintentar. Continuar sin una reliquia nueva vuelve al hub sin podio (colocado en la carpeta del juego: archives/update3.pak).',
     'Tire la graine, pose le patch dans le dossier patches du port et enregistre la graine et son journal dans le dossier graines_randomizer du port. Commencez ensuite une nouvelle aventure.':
         'Sortea la semilla, coloca el parche en la carpeta patches del port y guarda la semilla y su registro en la carpeta graines_randomizer del port. Después empieza una nueva aventura.',
     'Découverte':
@@ -208,6 +208,8 @@ ES = {
         'colocada',
     'retirée':
         'quitada',
+    'rangée dans update3.pak':
+        'movido a update3.pak',
     'bouche-trou posé':
         'relleno colocado',
     'bouche-trou retiré':

@@ -313,21 +313,21 @@ class ModulesRecette(Base):
     def test_vrai_patch_reconnu_et_graines_gardees(self):
         from ctrnf_rando import archives
         xml = self.real_xml()
-        (self.archives / "update4.pak").write_bytes(archives.pak_bytes({archives.MINIMAP.name: b"x"}))
+        (self.archives / "update3.pak").write_bytes(archives.pak_bytes({archives.MINIMAP.name: b"x"}))
         (self.archives / "update_hub3.pak").write_bytes(archives.pak_bytes({archives.PODIUM.name: b"y"}))
         m = Randomizer()
         self.assertEqual({f.path.name: f.state for f in m.files(self.ctx)},
-                         {"Randomizer.xml": PRESENT, "update4.pak": PRESENT, "update_hub3.pak": PRESENT})
+                         {"Randomizer.xml": PRESENT, "update3.pak": PRESENT, "update_hub3.pak": PRESENT})
         # sans Confort.xml, l'archive des podiums est au randomizer (décocher Confort ne la propose pas au retrait)
         self.assertEqual({f.path.name: f.state for f in Comfort().files(self.ctx)},
-                         {"Confort.xml": ABSENT, "update5.pak": ABSENT})
+                         {"Confort.xml": ABSENT, "update3.pak": ABSENT})
         self.assertEqual(m.status(self.ctx), "graine 77 installée")
         seeds = sorted(p.name for p in (self.folder / "graines_randomizer").iterdir())
         (self.folder / "patches" / "Autre.xml").write_text("<Patch/>", encoding="utf-8")
         report = m.uninstall(self.ctx)
         self.assertEqual(len(report), 3, report)
         self.assertFalse(xml.exists())
-        self.assertFalse((self.archives / "update4.pak").exists())
+        self.assertFalse((self.archives / "update3.pak").exists())
         self.assertFalse((self.archives / "update_hub3.pak").exists())
         self.assertEqual(sorted(p.name for p in (self.folder / "graines_randomizer").iterdir()), seeds)
         self.assertTrue((self.folder / "patches" / "Autre.xml").exists())
@@ -342,8 +342,8 @@ class ModulesRecette(Base):
         comfort.install(self.folder, {"relic_targets": True, "fast_podiums": False})
         podium.write_bytes(archives.pak_bytes({archives.PODIUM.name: b"y"}))
         self.assertEqual({f.path.name: f.state for f in Comfort().files(self.ctx)},
-                         {"Confort.xml": PRESENT, "update_hub3.pak": PRESENT, "update5.pak": ABSENT})
-        self.assertEqual({f.path.name for f in Randomizer().files(self.ctx)}, {"Randomizer.xml", "update4.pak"})
+                         {"Confort.xml": PRESENT, "update_hub3.pak": PRESENT, "update3.pak": ABSENT})
+        self.assertEqual({f.path.name for f in Randomizer().files(self.ctx)}, {"Randomizer.xml", "update3.pak"})
         self.assertEqual(Comfort().status(self.ctx), "2 option(s) installée(s)")  # reliques + archive des podiums
         Randomizer().uninstall(self.ctx)  # le randomizer retiré : le confort et ses podiums restent
         self.assertTrue(podium.exists() and (self.folder / "patches" / "Confort.xml").exists())
@@ -506,7 +506,7 @@ class WindowRecette(WindowBase):
         for m in REGISTRY:
             child = self.open(m.id)
             self.assertNotIsInstance(child, __import__("tkinter").ttk.Label, m.id)
-        self.assertEqual(self.root.title(), "CTRNF Mod Kit 0.3.3 — par kyogre21")
+        self.assertEqual(self.root.title(), "CTRNF Mod Kit 0.3.4 — par kyogre21")
         win.toggle(REGISTRY[2], False)
         self.assertEqual(win.notebook.tab(win.tabs["autosplitter"], "state"), "hidden")
         win.open_tab(REGISTRY[2])
@@ -525,7 +525,7 @@ class WindowRecette(WindowBase):
         with mock.patch.object(Autosplitter, "build_tab", side_effect=RuntimeError("cassé")):
             label = self.open("autosplitter")
         self.assertIn("erreur à l'ouverture", label.cget("text"))
-        self.assertEqual(self.root.title(), "CTRNF Mod Kit 0.3.3 — par kyogre21")
+        self.assertEqual(self.root.title(), "CTRNF Mod Kit 0.3.4 — par kyogre21")
 
     def test_autocollants_indisponibles(self):
         folder, _ = make_port(self.base)
@@ -798,6 +798,84 @@ class LaunchWindowRecette(WindowBase):
         self.assertEqual(self.started, [])
 
 
+def archives_names(folder):
+    from ctrnf_rando import archives
+    return archives._names(folder / "update3.pak")
+
+
+MINIMAP_NAME = "vsc/UI/Octane_Minimap_HUB/Octane_Minimap_HUB_Race_Pad_Icon.igz"
+
+
+class ArchivePartagee(WindowBase):
+    """Kit 0.3.4 : update4.pak et suivants sont laissés au port OCTR (v0.9.9)."""
+    def setUp(self):
+        super().setUp()
+        self.folder, self.game = make_port(self.base)
+        self.archives = self.game / "archives"
+        from ctrnf_stickers import names
+        self.sticker = names.STICKER[0] + "Sticker_1" + names.STICKER[1]
+
+    def old_kit(self):
+        from ctrnf_rando import archives
+        from ctrnf_stickers import iga
+        iga.write({self.sticker: b"image"}, self.archives / "update3.pak")
+        (self.archives / "update4.pak").write_bytes(archives.pak_bytes({archives.MINIMAP.name: b"carte"}))
+        (self.archives / "update5.pak").write_bytes(archives.pak_bytes({n: n.encode() for n in archives.RELIC.names}))
+
+    def test_memes_noms_des_deux_cotes(self):
+        from ctrnf_rando import archives
+        from ctrnf_stickers import names
+        self.assertEqual(archives.KIT_NAMES, names.KIT_NAMES)
+        self.assertEqual(archives.STICKERS, (names.STICKER[0], names.ICON[0]))
+        self.assertTrue(all(s.archive not in archives.LEGACY for s in (*archives.SCRIPTS, archives.RELIC)))
+
+    def test_reprise_a_l_ouverture(self):
+        from ctrnf_rando import archives
+        self.old_kit()
+        self.running = {"sacredfire.exe"}
+        self.kit(self.folder).destroy()
+        self.assertTrue((self.archives / "update4.pak").exists())      # jeu ouvert : rien ne bouge
+        self.running = set()
+        self.kit(self.folder)
+        self.assertFalse((self.archives / "update4.pak").exists() or (self.archives / "update5.pak").exists())
+        target = self.archives / "update3.pak"
+        self.assertEqual(set(archives._names(target)), {self.sticker} | archives.KIT_NAMES)
+        self.assertEqual(archives.extract(target, self.sticker), b"image")
+        self.assertEqual(archives.extract(target, archives.MINIMAP.name), b"carte")
+
+    def test_archive_du_port_jamais_touchee(self):
+        from ctrnf_rando import archives
+        self.old_kit()
+        other = archives.pak_bytes({"loosedata/systemData.igz": b"port"})
+        (self.archives / "update4.pak").write_bytes(other)
+        archives.migrate(self.archives)
+        self.assertEqual((self.archives / "update4.pak").read_bytes(), other)
+        (self.archives / "update5.pak").write_bytes(archives.pak_bytes({archives.MINIMAP.name: b"x"}))
+        (self.archives / "update3.pak").write_bytes(other)              # update3.pak d'un autre mod : on n'y range rien
+        self.assertEqual(archives.migrate(self.archives), [])
+        self.assertTrue((self.archives / "update5.pak").exists())
+
+    def test_chacun_retire_seulement_ses_fichiers(self):
+        from ctrnf_rando import archives
+        self.old_kit()
+        archives.migrate(self.archives)
+        archives.install(self.archives, [], (archives.RELIC,))
+        self.assertEqual(set(archives_names(self.archives)), {self.sticker, archives.MINIMAP.name})
+        Stickers().uninstall(self.ctx_for(self.folder))
+        self.assertEqual(archives_names(self.archives), [archives.MINIMAP.name])
+        archives.install(self.archives, [], (archives.MINIMAP,))
+        self.assertFalse((self.archives / "update3.pak").exists())
+
+    def ctx_for(self, folder):
+        return self.kit(folder).ctx
+
+    def test_alerte_contenus_du_port(self):
+        (self.folder / "last_run_x.log").write_text("--- SacredFire launch 2026-12-23 16:58:56\nOCTR mods: the port's own "
+            "packages are left out of this launch (Expected a new file: archives/update4.pak)\n--- the game ended with "
+            "code 3\n", encoding="utf-8")
+        self.assertIn("update4.pak", self.kit(self.folder).last_label.cget("text"))
+
+
 class UninstallWindowRecette(WindowBase):
     def setUp(self):
         super().setUp()
@@ -809,9 +887,10 @@ class UninstallWindowRecette(WindowBase):
         from ctrnf_stickers import iga, names
         (self.folder / "patches" / "Randomizer.xml").write_text(
             '<!-- graine 5 -->\n<Metadata Name="Randomizer" Author="kyogre21">', encoding="utf-8")
-        (self.archives / "update4.pak").write_bytes(archives.pak_bytes({archives.MINIMAP.name: b"x"}))
+        (self.archives / "update3.pak").write_bytes(archives.pak_bytes({archives.MINIMAP.name: b"x"}))
         (self.archives / "update_hub3.pak").write_bytes(archives.pak_bytes({"pas/a/nous": b"x"}))   # étrangère
-        iga.write({names.STICKER[0] + "Sticker_1" + names.STICKER[1]: b"x"}, self.archives / "update3.pak")
+        iga.write({names.STICKER[0] + "Sticker_1" + names.STICKER[1]: b"x", archives.MINIMAP.name: b"x"},
+                  self.archives / "update3.pak")
         (self.folder / "graines_randomizer").mkdir()
         (self.folder / "graines_randomizer" / "graine_5.json").write_text("{}", encoding="utf-8")
 
@@ -833,7 +912,7 @@ class UninstallWindowRecette(WindowBase):
         win.uninstall_all()
         report = self.box.showinfo.call_args[0][1]
         self.assertIn("Randomizer.xml retiré", report)
-        self.assertIn("update4.pak retirée", report)
+        self.assertIn("update3.pak retirée", report)
         self.assertIn("update3.pak retiré", report)
         self.assertIn("Non touchés (pas à nous) : update_hub3.pak", report)
         self.assertTrue((self.archives / "update_hub3.pak").exists())
@@ -865,7 +944,7 @@ class UninstallWindowRecette(WindowBase):
         win.toggle(REGISTRY[1], True)
         self.box.askyesno.return_value = True
         win.toggle(REGISTRY[1], False)
-        self.assertFalse((self.archives / "update3.pak").exists())
+        self.assertEqual(archives_names(self.archives), [MINIMAP_NAME])  # la mini-carte du randomizer y reste
         self.assertTrue((self.folder / "patches" / "Randomizer.xml").exists())   # les autres mods ne bougent pas
         self.assertEqual(win.mod_status["stickers"].cget("text"), "aucun autocollant remplacé")
 

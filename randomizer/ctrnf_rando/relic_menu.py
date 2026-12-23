@@ -1,7 +1,7 @@
 """Confort « Recommencer / Continuer » : à la fin de chaque course relique, gagnée ou perdue, le menu propose
 Recommencer (en haut) et Continuer (en dessous). Le jeu n'offrait que Continuer après une relique gagnée.
 
-Trois fichiers du jeu sont modifiés (validé en jeu le 23/10/2026) et livrés dans `update5.pak` :
+Trois fichiers du jeu sont modifiés (validé en jeu le 23/10/2026) et livrés dans `update3.pak` :
 - `Octane_EndRaceMenu_Root` (update.pak) : après le test « en ligne ? », un test « course relique ? » (mode 3) montre
   le groupe Continuer et le groupe Recommencer / Quitter avec Quitter caché, joue l'animation CupButtons (Continuer
   passe sous Recommencer), relie Recommencer et Continuer pour la navigation, et met le focus sur Continuer si une

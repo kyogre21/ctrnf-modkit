@@ -168,6 +168,10 @@ ES = {
         'opciones de comodidad',
     'Recommencer / Continuer des reliques':
         'Reintentar / Continuar en las reliquias',
+    'rangée dans update3.pak':
+        'movido a update3.pak',
+    "Le port n'a pas chargé ses propres contenus ({why}) : le jeu peut planter en ligne.":
+        "El port no cargó su propio contenido ({why}): el juego puede fallar en línea.",
     'bouche-trou posé':
         'relleno colocado',
     'bouche-trou retiré':

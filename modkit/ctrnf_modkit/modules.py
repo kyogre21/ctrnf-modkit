@@ -63,9 +63,11 @@ class Module:
         from ctrnf_rando import archives
         for path, what in self.owned(ctx):
             if not path.exists() or (path.name in archives.CHAIN and archives.is_filler(path)):
-                state = ABSENT  # un bouche-trou du kit (voir archives.fix_chain) tient juste la place
-            else:
-                state = PRESENT if self.is_ours(path) else FOREIGN
+                state = ABSENT  # un ancien bouche-trou du kit tient juste la place
+            elif self.is_ours(path):
+                state = PRESENT
+            else:  # update3.pak est partagé par les mods du kit : à nous, mais sans fichier de ce mod
+                state = ABSENT if path.name == archives.KIT and archives.shared(path) else FOREIGN
             out.append(FileState(path, self.name, what, state))
         return out
 
@@ -112,7 +114,7 @@ class Randomizer(Module):
         if ctx.port.folder:
             out.append((ctx.port.folder / "patches" / "Randomizer.xml", "patch de la graine"))
         if ctx.port.archives:
-            out.append((ctx.port.archives / "update4.pak", "mini-carte des reliques"))
+            out.append((ctx.port.archives / "update3.pak", "mini-carte des reliques"))
             if not comfort_installed(ctx):  # sinon, les podiums rapides sont réglés par l'onglet Confort
                 out.append((ctx.port.archives / "update_hub3.pak", "podiums rapides"))
         return out
@@ -149,7 +151,7 @@ class Randomizer(Module):
         out = []
         files = {f.path.name: f for f in self.files(ctx)}
         xml = files.get("Randomizer.xml")
-        orphans = [n for n in ("update4.pak", "update_hub3.pak") if n in files and files[n].state == PRESENT]
+        orphans = [n for n in ("update3.pak", "update_hub3.pak") if n in files and files[n].state == PRESENT]
         if xml and xml.state == ABSENT and orphans:
             out.append(tr("Archives du randomizer sans graine installée ({files}) : faites « Tout désinstaller » "
                           "ou générez une graine.", files=", ".join(orphans)))
@@ -195,6 +197,7 @@ class Stickers(Module):
 
     def uninstall(self, ctx):
         import datetime
+        from ctrnf_stickers import names
         done = []
         for f in self.files(ctx):
             if f.state == PRESENT:
@@ -202,7 +205,7 @@ class Stickers(Module):
                 backup.mkdir(parents=True, exist_ok=True)
                 copy = backup / f"update3_{datetime.datetime.now():%Y-%m-%d_%H%M%S}.pak"
                 shutil.copyfile(f.path, copy)  # les images choisies ne vivent que là : on les garde
-                f.path.unlink()
+                names.remove_stickers(f.path)  # les autres fichiers du kit y restent
                 done.append(tr("{file} retiré (copie : {copy})", file=f.path.name, copy=copy))
         return done
 
@@ -288,7 +291,7 @@ class Comfort(Module):
         if ctx.port.archives and comfort_installed(ctx):  # sans Confort.xml : archive du randomizer
             out.append((ctx.port.archives / "update_hub3.pak", "podiums rapides"))
         if ctx.port.archives:
-            out.append((ctx.port.archives / "update5.pak", "Recommencer / Continuer des reliques"))
+            out.append((ctx.port.archives / "update3.pak", "Recommencer / Continuer des reliques"))
         return out
 
     def is_ours(self, path):
